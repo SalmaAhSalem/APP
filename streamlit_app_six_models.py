@@ -330,44 +330,18 @@ if not HF_USER:
 with st.spinner("Checking all six Hugging Face model repositories..."):
     AVAILABLE, MISSING = find_models(HF_USER, HF_TOKEN)
 
-ready_count = len(AVAILABLE)
-total_count = len(DISPLAY)
-
-st.subheader("Model availability")
-st.progress(ready_count / total_count)
-st.caption(f"{ready_count} of {total_count} models are accessible.")
-
-status_cols = st.columns(3)
-for index, (model_name, display_name) in enumerate(DISPLAY.items()):
-    with status_cols[index % 3]:
-        if model_name in AVAILABLE:
-            st.success(f"✓ {display_name}")
-        else:
-            st.warning(f"Not connected: {display_name}")
-
 if MISSING:
-    with st.expander("Why are some models not available?"):
-        st.write(
-            "The app currently loads models from Hugging Face Hub. "
-            "A model folder stored only in Google Drive cannot be loaded by "
-            "Streamlit Community Cloud automatically."
-        )
-        st.write("Expected Hugging Face repositories:")
-        for model_name in MISSING:
-            st.code(MODEL_REPOS[model_name], language=None)
-        st.info(
-            "Upload the missing model folders to the matching Hugging Face "
-            "repositories, or check the repository names and HF_TOKEN access."
-        )
+    st.warning(
+        "Some models are not connected: "
+        + ", ".join(DISPLAY[n] for n in MISSING)
+    )
 
 if not AVAILABLE:
     st.error(
-        "No Hugging Face models are accessible yet. Check HF_USER, HF_TOKEN, "
-        "and the repository names shown above."
+        "No Hugging Face models are accessible. Check HF_USER, HF_TOKEN, "
+        "and the repository names."
     )
     st.stop()
-
-st.caption("Ready models: " + " · ".join(model_label(n) for n in AVAILABLE))
 
 if "history" not in st.session_state:
     st.session_state.history = []
